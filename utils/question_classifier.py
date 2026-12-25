@@ -1,13 +1,30 @@
+import re
+
+
 def classify_question(question):
+    """
+    Classify a user question into:
+    - statistical
+    - rag
+    - both
 
-    question = question.lower().strip()
+    Uses normalized phrase matching to reduce
+    accidental keyword matches.
+    """
 
-    # ============================================
-    # STATISTICAL KEYWORDS
-    # ============================================
+    if question is None:
+        return "both"
+
+    question = str(question).lower().strip()
+
+    if not question:
+        return "both"
+
+    # Normalize punctuation and repeated whitespace.
+    question = re.sub(r"[^a-z0-9]+", " ", question)
+    question = re.sub(r"\s+", " ", question).strip()
 
     statistical_keywords = [
-
         # General statistics
         "average",
         "mean",
@@ -25,34 +42,32 @@ def classify_question(question):
         "distribution",
         "standard deviation",
         "variance",
-
+        # Survival statistics
+        "survival rate",
+        "survival rates",
+        "survival percentage",
+        "survival percentages",
         # Missing values
         "missing",
         "null",
         "empty",
-        "missing values",
-        "missing data",
-
         # Duplicates
         "duplicate",
         "duplicates",
         "repeated records",
         "repeated rows",
-
         # Outliers
         "outlier",
         "outliers",
         "unusual values",
         "abnormal values",
         "extreme values",
-
         # Correlation
         "correlation",
         "correlated",
         "relationship between",
         "strongest relationship",
         "highest correlation",
-
         # Dataset structure
         "how many rows",
         "how many columns",
@@ -60,15 +75,10 @@ def classify_question(question):
         "number of columns",
         "data types",
         "numerical columns",
-        "categorical columns"
+        "categorical columns",
     ]
 
-    # ============================================
-    # RAG / CONTEXT KEYWORDS
-    # ============================================
-
     rag_keywords = [
-
         "tell me about",
         "describe",
         "explain the dataset",
@@ -84,46 +94,26 @@ def classify_question(question):
         "examples",
         "show me",
         "which passengers",
-        "who"
+        "who",
     ]
 
-    # ============================================
-    # CHECK STATISTICAL MATCH
-    # ============================================
+    def contains_keyword(keywords):
+        return any(
+            re.search(r"\b" + re.escape(keyword) + r"\b", question)
+            for keyword in keywords
+        )
 
-    statistical_match = any(
-        keyword in question
-        for keyword in statistical_keywords
-    )
-
-    # ============================================
-    # CHECK RAG MATCH
-    # ============================================
-
-    rag_match = any(
-        keyword in question
-        for keyword in rag_keywords
-    )
-
-    # ============================================
-    # QUESTION ROUTING
-    # ============================================
+    statistical_match = contains_keyword(statistical_keywords)
+    rag_match = contains_keyword(rag_keywords)
 
     if statistical_match and rag_match:
-
         return "both"
 
-    elif statistical_match:
-
+    if statistical_match:
         return "statistical"
 
-    elif rag_match:
-
+    if rag_match:
         return "rag"
 
-    else:
-
-        # Unknown/general questions
-        # use both approaches
-
-        return "both"
+    # Preserve the existing fallback behaviour.
+    return "both"

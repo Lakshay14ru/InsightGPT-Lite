@@ -2,15 +2,10 @@
 # AI DATASET SUMMARY
 # ============================================
 
-def generate_ai_dataset_summary(
-    df,
-    dataset_summary,
-    eda_summary
-):
 
-    dataset_preview = df.head(20).to_string(
-        index=False
-    )
+def generate_ai_dataset_summary(df, dataset_summary, eda_summary):
+
+    dataset_preview = df.head(20).to_string(index=False)
 
     prompt = f"""
 You are an expert Data Science assistant.

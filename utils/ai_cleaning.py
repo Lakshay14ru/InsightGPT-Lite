@@ -2,66 +2,39 @@
 # AI CLEANING RECOMMENDATIONS
 # ============================================
 
-def generate_cleaning_recommendations(
-    df,
-    dataset_summary,
-    outlier_results
-):
+
+def generate_cleaning_recommendations(df, dataset_summary, outlier_results):
 
     missing_values = df.isnull().sum()
 
     missing_info = ""
 
     for column, count in missing_values.items():
-
         if count > 0:
+            percentage = (count / len(df)) * 100
 
-            percentage = (
-                count / len(df)
-            ) * 100
-
-            missing_info += (
-                f"{column}: "
-                f"{count} missing values "
-                f"({percentage:.2f}%)\n"
-            )
+            missing_info += f"{column}: {count} missing values ({percentage:.2f}%)\n"
 
     if missing_info == "":
+        missing_info = "No missing values detected."
 
-        missing_info = (
-            "No missing values detected."
-        )
-
-    duplicate_count = int(
-        df.duplicated().sum()
-    )
+    duplicate_count = int(df.duplicated().sum())
 
     outlier_info = ""
 
     for column, result in outlier_results.items():
-
         if result["Outliers"] > 0:
-
             outlier_info += (
-                f"{column}: "
-                f"{result['Outliers']} potential "
-                f"outliers detected\n"
+                f"{column}: {result['Outliers']} potential outliers detected\n"
             )
 
     if outlier_info == "":
-
-        outlier_info = (
-            "No potential outliers detected."
-        )
+        outlier_info = "No potential outliers detected."
 
     column_types = ""
 
     for column in df.columns:
-
-        column_types += (
-            f"{column}: "
-            f"{df[column].dtype}\n"
-        )
+        column_types += f"{column}: {df[column].dtype}\n"
 
     prompt = f"""
 You are an expert Data Science data-cleaning assistant.

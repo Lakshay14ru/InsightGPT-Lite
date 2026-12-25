@@ -8,3 +8,6 @@ vector_db/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Local editor settings
+.vscode/
